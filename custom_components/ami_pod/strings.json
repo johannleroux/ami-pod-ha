@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Ami Pod",
+        "description": "Enter the Ami Pod Key that Ami Pod supplied to you. It is stored only in your Home Assistant.",
+        "data": { "api_key": "Ami Pod Key" },
+        "data_description": { "api_key": "The personal key from Ami Pod. Keep it private." }
+      },
+      "reauth_confirm": {
+        "title": "Update your Ami Pod Key",
+        "description": "Your Ami Pod Key was rejected. Enter a current key from Ami Pod.",
+        "data": { "api_key": "Ami Pod Key" }
+      }
+    },
+    "error": {
+      "invalid_auth": "That Ami Pod Key was not accepted. Check it and try again.",
+      "cannot_connect": "Could not reach the Ami Pod service. Check your internet connection and try again.",
+      "unknown": "Unexpected error. See the Home Assistant logs for details."
+    },
+    "abort": {
+      "already_configured": "This Ami Pod Key is already set up.",
+      "reauth_successful": "Your Ami Pod Key has been updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ami Pod options",
+        "data": { "scan_interval": "Update interval (seconds)" },
+        "data_description": { "scan_interval": "How often to fetch the status from Ami Pod (15 to 3600 seconds)." }
+      }
+    }
+  }
+}
