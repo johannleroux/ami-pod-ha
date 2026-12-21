@@ -126,7 +126,7 @@ Shorter intervals give fresher values but send more requests to Ami Pod. The int
 
 ## Controlling your Ami Pod
 
-The integration adds a thermostat control named after your pod, for example **Siege Hot Tub** (`climate.siege_hot_tub`). Add it to a dashboard with a **Thermostat** card.
+The integration adds a thermostat control named after your pod, as it's named in the Ami Pod app. For a pod called *My Hot Tub* it's `climate.my_hot_tub`. Add it to a dashboard with a **Thermostat** card.
 
 | Mode in Home Assistant | What Ami Pod does |
 |---|---|
@@ -152,18 +152,18 @@ Besides the thermostat, the integration reads the Ami Pod **status** reply and c
 | A number | **Sensor**, with history graphs and long-term statistics |
 | Short text, such as a mode or a timestamp | **Sensor** |
 
-For a typical Ami Pod this gives you:
+For a pod called *My Hot Tub* this gives you the entities below. Yours start with your own pod's name.
 
 | Entity | Example | Notes |
 |---|---|---|
-| Water temperature | `sensor.siege_hot_tub_water_temperature` | °C, with history graphs |
-| Target temperature | `sensor.siege_hot_tub_target_temperature` | °C. 0 means Filter Only. |
-| Direction | `sensor.siege_hot_tub_direction` | `hot` or `cold` |
-| Power | `binary_sensor.siege_hot_tub_power` | On or off |
-| Filter only | `binary_sensor.siege_hot_tub_filter_only` | On when only the filter runs |
-| Online | `binary_sensor.siege_hot_tub_online` | Connected or disconnected (diagnostic) |
-| Last seen | `sensor.siege_hot_tub_last_seen` | When the pod last checked in (diagnostic) |
-| Firmware | `sensor.siege_hot_tub_firmware` | Controller software version (diagnostic) |
+| Water temperature | `sensor.my_hot_tub_water_temperature` | °C, with history graphs |
+| Target temperature | `sensor.my_hot_tub_target_temperature` | °C. 0 means Filter Only. |
+| Direction | `sensor.my_hot_tub_direction` | `hot` or `cold` |
+| Power | `binary_sensor.my_hot_tub_power` | On or off |
+| Filter only | `binary_sensor.my_hot_tub_filter_only` | On when only the filter runs |
+| Online | `binary_sensor.my_hot_tub_online` | Connected or disconnected (diagnostic) |
+| Last seen | `sensor.my_hot_tub_last_seen` | When the pod last checked in (diagnostic) |
+| Firmware | `sensor.my_hot_tub_firmware` | Controller software version (diagnostic) |
 
 The pod's name and firmware version also appear on the device page. Any new field Ami Pod adds later becomes a sensor automatically after you reload the integration. Field names containing `temp` show as temperatures in °C.
 
@@ -192,12 +192,12 @@ automation:
   - alias: "Hot tub is ready"
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.siege_hot_tub_water_temperature
+        entity_id: sensor.my_hot_tub_water_temperature
         above: 37.5
     actions:
       - action: notify.notify
         data:
-          message: "The hot tub is at {{ states('sensor.siege_hot_tub_water_temperature') }} °C. Enjoy!"
+          message: "The hot tub is at {{ states('sensor.my_hot_tub_water_temperature') }} °C. Enjoy!"
 ```
 
 **Heat the tub up on Friday afternoons:**
@@ -214,7 +214,7 @@ automation:
     actions:
       - action: climate.set_temperature
         target:
-          entity_id: climate.siege_hot_tub
+          entity_id: climate.my_hot_tub
         data:
           hvac_mode: heat
           temperature: 38
@@ -227,7 +227,7 @@ automation:
   - alias: "Ami Pod offline"
     triggers:
       - trigger: state
-        entity_id: binary_sensor.siege_hot_tub_online
+        entity_id: binary_sensor.my_hot_tub_online
         to: "off"
         for: "00:15:00"
     actions:
