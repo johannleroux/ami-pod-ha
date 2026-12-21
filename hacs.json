@@ -1,14 +1,5 @@
 {
-  "domain": "ami_pod",
   "name": "Ami Pod",
-  "categories": ["water.pools_spas"],
-  "codeowners": ["@johannleroux"],
-  "config_flow": true,
-  "dependencies": [],
-  "documentation": "https://github.com/johannleroux/ami-pod-ha",
-  "integration_type": "device",
-  "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/johannleroux/ami-pod-ha/issues",
-  "requirements": [],
-  "version": "0.1.0"
+  "homeassistant": "2025.1.0",
+  "render_readme": true
 }
