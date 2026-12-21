@@ -26,6 +26,7 @@ from homeassistant.helpers.selector import (
 
 from .api import AmiPodApi, AmiPodAuthError, AmiPodConnectionError
 from .const import (
+    CONF_POD_NAME,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -50,19 +51,27 @@ def _key_id(api_key: str) -> str:
     return hashlib.sha256(api_key.strip().encode()).hexdigest()[:16]
 
 
-async def _validate_key(hass: HomeAssistant, api_key: str) -> dict[str, str]:
-    """Try the key against the API; return form errors (empty if OK)."""
+def pod_name(status: Mapping[str, Any]) -> str | None:
+    """The pod's name as set in the Ami Pod app, if the status has one."""
+    name = status.get("name")
+    return name.strip() if isinstance(name, str) and name.strip() else None
+
+
+async def _validate_key(
+    hass: HomeAssistant, api_key: str
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Try the key against the API; return (form errors, status)."""
     api = AmiPodApi(async_get_clientsession(hass), api_key)
     try:
-        await api.async_get_status()
+        status = await api.async_get_status()
     except AmiPodAuthError:
-        return {"base": "invalid_auth"}
+        return {"base": "invalid_auth"}, {}
     except AmiPodConnectionError:
-        return {"base": "cannot_connect"}
+        return {"base": "cannot_connect"}, {}
     except Exception:  # noqa: BLE001
         _LOGGER.exception("Unexpected error validating Ami Pod Key")
-        return {"base": "unknown"}
-    return {}
+        return {"base": "unknown"}, {}
+    return {}, status
 
 
 class AmiPodConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -79,10 +88,11 @@ class AmiPodConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(_key_id(api_key))
             self._abort_if_unique_id_configured()
 
-            errors = await _validate_key(self.hass, api_key)
+            errors, status = await _validate_key(self.hass, api_key)
             if not errors:
+                name = pod_name(status) or NAME
                 return self.async_create_entry(
-                    title=NAME, data={CONF_API_KEY: api_key}
+                    title=name, data={CONF_API_KEY: api_key, CONF_POD_NAME: name}
                 )
 
         return self.async_show_form(
@@ -101,7 +111,7 @@ class AmiPodConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             api_key = user_input[CONF_API_KEY].strip()
-            errors = await _validate_key(self.hass, api_key)
+            errors, _status = await _validate_key(self.hass, api_key)
             if not errors:
                 return self.async_update_reload_and_abort(
                     self._get_reauth_entry(),

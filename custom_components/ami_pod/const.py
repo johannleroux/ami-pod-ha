@@ -13,6 +13,7 @@ API_BASE_URL: Final = "https://amipodbe.simpleapps.co.za/webhook/amipod/api/v1"
 STATUS_PATH: Final = "/status"
 
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_POD_NAME: Final = "pod_name"  # last pod name used as the entry title
 DEFAULT_SCAN_INTERVAL: Final = 60  # seconds
 MIN_SCAN_INTERVAL: Final = 15
 MAX_SCAN_INTERVAL: Final = 3600
