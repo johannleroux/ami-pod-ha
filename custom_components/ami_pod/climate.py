@@ -56,6 +56,8 @@ class AmiPodClimate(AmiPodBaseEntity, ClimateEntity, RestoreEntity):
     """
 
     _attr_name = None  # use the device name, e.g. "Siege Hot Tub"
+    # Shows HVAC mode "fan_only" as "Filter only" (see strings.json)
+    _attr_translation_key = "ami_pod"
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 1
     _attr_precision = 1.0
