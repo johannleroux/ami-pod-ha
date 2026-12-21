@@ -139,7 +139,8 @@ The integration adds a thermostat control named after your pod, as it's named in
 
 - **Target temperature:** 1 to 45 °C in whole degrees. It can be set in Heat or Cool mode.
 - When you leave **Filter only**, the pod goes back to the last target you used for Heat or Cool. The defaults are 38 °C for Heat and 15 °C for Cool.
-- **Changes take about 15 to 30 seconds** to reach the pod. Home Assistant shows the new setting straight away and checks the pod again after 20 seconds.
+- **Changes take about 15 to 30 seconds** to reach the pod. Home Assistant shows the new setting straight away and keeps showing it for up to 45 seconds while it waits for the pod to confirm. If the pod still hasn't confirmed by then, Home Assistant shows what the pod actually reports.
+- **The pod can switch itself off.** The Ami Pod app's *Manage Runtime* settings stop heating after the **Max heating runtime**, which can be up to 24 hours. Home Assistant then shows the pod as off. That's the pod's own safety limit, not an error.
 - Ami Pod allows **10 commands per minute**. A mode change can use up to three of them, so avoid automations that change settings very often.
 
 You can also control the pod from automations, scripts or voice assistants with the standard `climate.set_hvac_mode` and `climate.set_temperature` actions.
@@ -250,7 +251,7 @@ Your key is probably **Read only**. Ask Ami Pod to replace it with a **Read and 
 Ami Pod allows 30 status checks and 10 commands per minute. Wait a minute. If it keeps happening, look for automations that change settings repeatedly, or raise the update interval.
 
 **A change didn't show up.**
-Changes take 15 to 30 seconds to reach the pod. If the setting jumps back after about 20 seconds, the pod didn't accept it. Check that it shows as **Online**.
+Changes take 15 to 30 seconds to reach the pod. If the setting jumps back after about 45 seconds, the pod didn't accept it. Check that it shows as **Online**.
 
 **All entities show *Unavailable*.**
 Home Assistant couldn't get a reply from Ami Pod at the last update. Check the Home Assistant internet connection, then test your key with the `curl` command [above](#get-your-ami-pod-key).
