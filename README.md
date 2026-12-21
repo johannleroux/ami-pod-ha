@@ -132,11 +132,11 @@ The integration adds a thermostat control named after your pod, for example **Si
 |---|---|
 | **Heat** | Heats the water to the target temperature (Ami Pod: *Hot*) |
 | **Cool** | Cools the water to the target temperature (Ami Pod: *Cold*) |
-| **Fan only** | Runs the filter only, without heating or cooling (Ami Pod: *Filter Only*) |
+| **Filter only** | Runs the filter only, without heating or cooling |
 | **Off** | Switches the pod off |
 
 - **Target temperature:** 1 to 45 °C in whole degrees. It can be set in Heat or Cool mode.
-- When you leave **Fan only**, the pod goes back to the last target you used for Heat or Cool. The defaults are 38 °C for Heat and 15 °C for Cool.
+- When you leave **Filter only**, the pod goes back to the last target you used for Heat or Cool. The defaults are 38 °C for Heat and 15 °C for Cool.
 - **Changes take about 15 to 30 seconds** to reach the pod. Home Assistant shows the new setting straight away and checks the pod again after 20 seconds.
 - Ami Pod allows **10 commands per minute**. A mode change can use up to three of them, so avoid automations that change settings very often.
 
