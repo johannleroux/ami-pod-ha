@@ -9,12 +9,13 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfTemperature
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature
+from homeassistant.util import dt as dt_util
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import AmiPodConfigEntry, AmiPodCoordinator
-from .entity import AmiPodEntity
+from .entity import DEVICE_FIELDS, AmiPodEntity
 
 MAX_STATE_LENGTH = 255
 
@@ -40,7 +41,7 @@ async def async_setup_entry(
     async_add_entities(
         AmiPodSensor(coordinator, path, value)
         for path, value in coordinator.data.items()
-        if is_sensor_value(value)
+        if is_sensor_value(value) and path not in DEVICE_FIELDS
     )
 
 
@@ -51,6 +52,21 @@ class AmiPodSensor(AmiPodEntity, SensorEntity):
         self, coordinator: AmiPodCoordinator, path: str, first_value: Any
     ) -> None:
         super().__init__(coordinator, path)
+        if path == "last_seen_at":
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+            return
+        if path == "firmware":
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+            self._attr_icon = "mdi:chip"
+            return
+        if path == "mode":
+            self._attr_icon = "mdi:sun-snowflake-variant"
+            return
+        if path == "target":
+            self._attr_device_class = SensorDeviceClass.TEMPERATURE
+            self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+            return
         if not is_number(first_value):
             return
 
@@ -75,4 +91,8 @@ class AmiPodSensor(AmiPodEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         value = self._value
-        return value if is_sensor_value(value) else None
+        if not is_sensor_value(value):
+            return None
+        if self.device_class == SensorDeviceClass.TIMESTAMP:
+            return dt_util.parse_datetime(str(value))
+        return value
