@@ -55,7 +55,7 @@ class AmiPodClimate(AmiPodBaseEntity, ClimateEntity, RestoreEntity):
       target     0 to 45 degrees, where 0 means Filter Only
     """
 
-    _attr_name = None  # use the device name, e.g. "Siege Hot Tub"
+    _attr_name = None  # use the pod's name from the Ami Pod app
     # Shows HVAC mode "fan_only" as "Filter only" (see strings.json)
     _attr_translation_key = "ami_pod"
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
