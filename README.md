@@ -113,7 +113,9 @@ Home Assistant checks the key straight away by calling the Ami Pod service:
 | *Could not reach the Ami Pod service* | Home Assistant couldn't connect. Check its internet connection, then try again. |
 | *This Ami Pod Key is already set up* | That key has already been added. |
 
-Once the key is accepted, an **Ami Pod** device appears with its entities.
+Once the key is accepted, your pod appears under its name from the Ami Pod app, for example *My Hot Tub*, with its device and entities. If you have more than one pod, add the integration once for each pod, each with its own key. The cards in **Devices & services** then show each pod's name.
+
+If you rename the pod in the Ami Pod app, Home Assistant picks up the new name the next time it restarts or reloads the integration, unless you've renamed it in Home Assistant yourself. Entity IDs stay the same, so your automations keep working.
 
 ## Options
 
