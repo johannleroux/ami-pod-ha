@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -12,14 +12,19 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import AmiPodApi, AmiPodAuthError, AmiPodError
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-# Commands reach the pod within about 15 seconds; check again after that.
-REFRESH_AFTER_COMMAND = 20
+# Commands reach the pod within about 15 to 30 seconds, and the status only
+# changes once the pod has confirmed. Until then a status reply can still show
+# the old setting, so a changed setting is held for up to PENDING_HOLD seconds
+# (the Ami Pod web app holds its own changes for 45 seconds).
+REFRESH_AFTER_COMMAND = 30
+PENDING_HOLD = 45
 
 type AmiPodConfigEntry = ConfigEntry[AmiPodCoordinator]
 
@@ -62,6 +67,8 @@ class AmiPodCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.api = api
         self.raw: dict[str, Any] = {}
+        # field -> (value we asked for, hold it until this time)
+        self._pending: dict[str, tuple[Any, datetime]] = {}
         self._cancel_refresh: Callable[[], None] | None = None
         entry.async_on_unload(self._cancel_pending_refresh)
 
@@ -73,7 +80,23 @@ class AmiPodCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except AmiPodError as err:
             raise UpdateFailed(str(err)) from err
         self.raw = raw
-        return flatten(raw)
+        return self._apply_pending(flatten(raw))
+
+    def _apply_pending(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Keep showing a just-sent setting until the pod confirms it."""
+        now = dt_util.utcnow()
+        for key, (value, until) in list(self._pending.items()):
+            if data.get(key) == value or now >= until:
+                # Confirmed, or the hold expired: trust the pod from now on.
+                del self._pending[key]
+            else:
+                data[key] = value
+        if self._pending:
+            # Check again just after the hold expires, so a change the pod
+            # never accepted doesn't stay on screen.
+            wait = (min(u for _, u in self._pending.values()) - now).total_seconds()
+            self._schedule_refresh_after_command(max(wait, 0) + 2)
+        return data
 
     async def async_send(
         self, command: Awaitable[None], optimistic: dict[str, Any]
@@ -84,21 +107,22 @@ class AmiPodCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except AmiPodError as err:
             raise HomeAssistantError(str(err)) from err
 
+        until = dt_util.utcnow() + timedelta(seconds=PENDING_HOLD)
+        for key, value in optimistic.items():
+            self._pending[key] = (value, until)
         self.raw = {**self.raw, **optimistic}
         self.async_set_updated_data({**(self.data or {}), **optimistic})
-        self._schedule_refresh_after_command()
+        self._schedule_refresh_after_command(REFRESH_AFTER_COMMAND)
 
     @callback
-    def _schedule_refresh_after_command(self) -> None:
+    def _schedule_refresh_after_command(self, delay: float) -> None:
         self._cancel_pending_refresh()
 
         async def _refresh(_now: Any) -> None:
             self._cancel_refresh = None
             await self.async_request_refresh()
 
-        self._cancel_refresh = async_call_later(
-            self.hass, REFRESH_AFTER_COMMAND, _refresh
-        )
+        self._cancel_refresh = async_call_later(self.hass, delay, _refresh)
 
     @callback
     def _cancel_pending_refresh(self) -> None:
