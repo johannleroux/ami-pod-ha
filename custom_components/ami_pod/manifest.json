@@ -1,6 +1,7 @@
 {
   "domain": "ami_pod",
   "name": "Ami Pod",
+  "categories": ["water.pools_spas"],
   "codeowners": ["@johannleroux"],
   "config_flow": true,
   "dependencies": [],
