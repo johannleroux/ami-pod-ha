@@ -33,7 +33,7 @@ Each user connects with their own **Ami Pod Key**, which Ami Pod supplies. The i
 
 ## Requirements
 
-- Home Assistant **2025.1** or newer
+- Home Assistant **2025.8** or newer
 - An Ami Pod with internet access
 - An **Ami Pod Key** from Ami Pod
 - Optionally, [HACS](https://hacs.xyz) for easy install and updates
