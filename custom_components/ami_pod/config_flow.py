@@ -13,7 +13,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant, callback
@@ -129,8 +129,12 @@ class AmiPodConfigFlow(ConfigFlow, domain=DOMAIN):
         return AmiPodOptionsFlow()
 
 
-class AmiPodOptionsFlow(OptionsFlow):
-    """Let the user change how often Ami Pod is polled."""
+class AmiPodOptionsFlow(OptionsFlowWithReload):
+    """Let the user change how often Ami Pod is polled.
+
+    OptionsFlowWithReload reloads the entry when the options change, so no
+    update listener is needed (one would also reload again after re-auth).
+    """
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

@@ -21,7 +21,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmiPodConfigEntry) -> bo
 
     entry.runtime_data = coordinator
     _async_sync_title(hass, entry, coordinator.data.get("name"))
-    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -30,11 +29,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmiPodConfigEntry) -> bo
 async def async_unload_entry(hass: HomeAssistant, entry: AmiPodConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
-
-async def _async_reload_entry(hass: HomeAssistant, entry: AmiPodConfigEntry) -> None:
-    """Reload when options (such as the polling interval) change."""
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 @callback
